@@ -1,0 +1,43 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+*.pdb
+
+# Cargo lockfile: keep committed for binary crates!
+# (Uncomment below only if converting to a pure library)
+# Cargo.lock
+
+# Benchmarks & profiling artifacts
+/criterion/
+*.profraw
+*.profdata
+
+# Never accidentally commit real network captures!
+*.pcap
+*.pcapng
+*.cap
+*.pcap.gz
+*.pcapng.gz
+/local-captures/
+/captures/
+
+# Secrets & local environment
+.env
+.env.*
+*.pem
+*.key
+
+# Demo build scratch files (keep final demo.gif)
+/assets/*.mp4
+/assets/*.webm
+
+# Editors & OS clutter
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~

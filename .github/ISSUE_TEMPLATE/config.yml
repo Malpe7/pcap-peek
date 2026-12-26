@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability (Private)
+    url: https://github.com/Malpe7/pcap-peek/security/advisories/new
+    about: Report crashes on crafted captures, OOM bypasses, escape injection, or secret leaks privately.
+  - name: Questions & Ideas (Discussions)
+    url: https://github.com/Malpe7/pcap-peek/discussions
+    about: Ask usage questions or discuss heuristic thresholds and new protocols before opening an issue.

@@ -1,0 +1,78 @@
+name: Bug report
+description: Report a bug, panic, unexpected output, or wrong heuristic
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue!
+        **Security notice:** If a crafted capture causes a crash/OOM, ANSI injection, or secret leak, **do not** open a public issue — use [Private Vulnerability Reporting](https://github.com/Malpe7/pcap-peek/security/advisories/new).
+        **Privacy notice:** Never attach real or sensitive `.pcap`/`.pcapng` files or unredacted credentials.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component / Area
+      options:
+        - Reader (pcap / pcapng)
+        - TCP analyzer
+        - UDP / ICMP / ARP analyzer
+        - L7 (DNS / TLS / HTTP)
+        - CLI flags / Output (table / json / md)
+        - Filter pivot (Wireshark / tshark)
+        - Documentation / Build
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: pcap-peek version or commit
+      placeholder: "e.g. v0.1.0 or commit abc1234"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Linux
+        - macOS
+        - Windows
+        - WSL2
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: install-method
+    attributes:
+      label: Install method
+      placeholder: "e.g. cargo install --git, cargo run, release binary"
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe actual vs. expected behavior clearly.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps / sanitized sample
+      description: Command run and synthetic reproduction steps (for example, `etherparse::PacketBuilder` notes). Do NOT paste real captures or secrets.
+      render: shell
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: safety-check
+    attributes:
+      label: Privacy & safety check
+      options:
+        - label: I confirmed no sensitive captures, private credentials, or personal data are included.
+          required: true

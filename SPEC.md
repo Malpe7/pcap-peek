@@ -1,0 +1,170 @@
+# Functional Specification (`pcap-peek`)
+
+**Canonical Repository:** `https://github.com/Malpe7/pcap-peek`  
+**Language:** English  
+**License:** `MIT OR Apache-2.0`  
+**Primary Platforms:** Linux, macOS, Windows (pure Rust, zero external libs)
+
+---
+
+## 1. CLI Interface
+
+### Default Command (`v0.1.0` – `v0.2.0`)
+
+```text
+pcap-peek [OPTIONS] <INPUT>
+```
+
+* `<INPUT>`: Path to `.pcap` or `.pcapng` file. (`-` for `stdin` arrives in `v0.3.0`.)
+
+| Flag | Phase | Default | Behavior |
+| :--- | :---: | :--- | :--- |
+| `--format <table\|json\|md>` | `v0.1` (`md` `v0.2`) | `table` | Selects output renderer |
+| `-o, --output <FILE>` | `v0.1` | stdout | Writes report to `<FILE>` (disables ANSI colors) |
+| `--show-filters` | `v0.2` | `false` | Shows Wireshark & `tshark` filter pivots per finding |
+| `--top <N>` | `v0.1` | `10` | Max rows for top talkers, flows, and domains |
+| `--only <LIST>` | `v0.2` | all | Comma-separated modules: `tcp,udp,dns,http,tls,arp,icmp` |
+| `--filter-ip <IP>` | `v0.2` | none | Only include packets where src or dst equals `<IP>` |
+| `--max-flows <N>` | `v0.1` | `200000` | Upper bound for bidirectional flow tracking |
+| `--tcp-isn` | `v0.2` | `false` | Include raw initial TCP SYN sequence number per flow |
+| `--udp-gaps` | `v0.2` | `false` | Enable heuristic small-counter UDP gap detection |
+| `--reveal-secrets` | `v0.2` | `false` | Disable default masking of HTTP auth/cookie tokens |
+| `--strict` | `v0.2` | `false` | Return exit code `1` when any `HIGH` finding exists |
+| `--no-color` | `v0.1` | auto | Suppress ANSI colors (also respects `NO_COLOR` & non-TTY) |
+| `-v, --verbose` | `v0.1` | `false` | Emit diagnostic summary of skipped malformed frames |
+
+### Planned Subcommands (`v0.3.0+`)
+
+* `pcap-peek diff <BASELINE> <INCIDENT>` — Compare two captures and highlight delta findings
+* `pcap-peek flow <ID> [--tcp-isn]` — Detailed single-flow breakdown
+* `pcap-peek completions <SHELL>` — Generate shell completions via `clap_complete`
+
+### Exit Codes
+
+| Code | Meaning |
+| :---: | :--- |
+| `0` | Success (or `--strict` enabled with zero `HIGH` findings) |
+| `1` | `--strict` enabled and at least one `HIGH` finding emitted |
+| `2` | Invalid CLI arguments or conflicting flags |
+| `3` | File I/O failure or unrecognized capture header |
+
+---
+
+## 2. Locked JSON Output Schema (`schema_version: "1.0"`)
+
+```json
+{
+  "schema_version": "1.0",
+  "file": {
+    "path": "capture.pcapng",
+    "format": "pcapng",
+    "interfaces": 1,
+    "linktypes": ["Ethernet"]
+  },
+  "summary": {
+    "total_packets": 0,
+    "malformed_packets": 0,
+    "truncated_packets": 0,
+    "duration_secs": 0.0,
+    "total_bytes": 0,
+    "avg_packet_bytes": 0.0,
+    "packets_per_sec": 0.0,
+    "megabits_per_sec": 0.0
+  },
+  "protocols": [
+    { "name": "TCP", "layer": "L4", "packets": 0, "bytes": 0, "percent_packets": 0.0 }
+  ],
+  "top_talkers": [
+    { "ip": "192.168.1.10", "packets": 0, "bytes": 0 }
+  ],
+  "top_flows": [
+    {
+      "id": 1,
+      "endpoint_a": "10.0.0.8:51244",
+      "endpoint_b": "10.0.0.22:443",
+      "protocol": "TCP",
+      "packets": 0,
+      "bytes": 0,
+      "syn_count": 0,
+      "fin_count": 0,
+      "rst_count": 0,
+      "initial_syn_seq": null
+    }
+  ],
+  "findings": [
+    {
+      "id": "TCP_SYN_SCAN",
+      "severity": "HIGH",
+      "category": "tcp",
+      "summary": "Human-readable single-line sanitized description",
+      "evidence_frames": [102, 103, 104],
+      "total_evidence_count": 1420,
+      "wireshark_filter": "ip.src == 192.168.1.44 && tcp.flags.syn == 1 && tcp.flags.ack == 0",
+      "tshark_cmd": "tshark -r capture.pcapng -Y \"ip.src == 192.168.1.44 && tcp.flags.syn == 1 && tcp.flags.ack == 0\"",
+      "heuristic": true
+    }
+  ],
+  "limits_hit": []
+}
+```
+
+### Enum Values
+* `file.format`: `"pcap" | "pcapng" | "unknown"`
+* `findings[].severity`: `"INFO" | "LOW" | "MEDIUM" | "HIGH"`
+* `findings[].category`: `"tcp" | "udp" | "l2" | "l3" | "dns" | "http" | "tls"`
+
+### Schema Compatibility Rule
+Within `1.0`, fields may be **added** in minor versions only when optional or non-breaking; renaming or removing fields requires bumping `schema_version` to `"2.0"`.
+
+---
+
+## 3. Finding Catalog & Default Heuristic Thresholds (`v0.2.0`)
+
+Thresholds are conservative triage defaults and should live as named constants in `src/findings.rs` (or analyzer modules) so they remain easy to audit and later expose via config:
+
+| Finding ID | Default Severity | Trigger (Heuristic) |
+| :--- | :---: | :--- |
+| `TCP_SYN_SCAN` | `HIGH` | Source sends `>= 25` unanswered `SYN` packets across distinct dst ports or hosts |
+| `TCP_RST_BURST` | `MEDIUM` | Flow/host observes `>= 10` `RST` packets |
+| `TCP_RETRANS` | `MEDIUM` | Repeated TCP seq range; `HIGH` if `>= 15%` of flow segments and `>= 10` frames |
+| `TCP_OUT_OF_ORDER` | `LOW` | Segments below expected `next_seq` not classified as retransmission (`>= 5`) |
+| `TCP_DUP_ACK` | `LOW` | `>= 3` duplicate ACKs in sequence without payload advancement |
+| `TCP_ZERO_WINDOW` | `MEDIUM` | Repeated `window == 0` advertisements (excluding normal final teardown) |
+| `UDP_ASYMMETRIC_FLOOD` | `MEDIUM` | Unidirectional UDP burst (`>= 200` pkts, negligible reverse traffic) |
+| `UDP_FRAG_INCOMPLETE` | `LOW` | Fragmented IP datagrams lacking final assembly markers |
+| `UDP_SEQ_GAP` | `LOW` | Opt-in (`--udp-gaps`): heuristic gaps in small monotonic payload counters |
+| `ARP_CONFLICT` | `HIGH` | Same IPv4 claimed by `>= 2` distinct non-broadcast MAC addresses |
+| `ICMP_MTU_OR_UNREACH` | `LOW` | Elevated `Destination Unreachable` or `Fragmentation Needed` counts |
+| `DNS_NXDOMAIN_SPIKE` | `MEDIUM` | `>= 20` `NXDOMAIN` responses or `>= 30%` rate above min query count |
+| `DNS_HIGH_ENTROPY` | `MEDIUM` | Subdomain label length `>= 20` and Shannon entropy `>= 3.8` (`>= 5` queries) |
+| `TLS_LEGACY_VERSION` | `LOW` | ClientHello negotiating/advertising TLS 1.0 or 1.1 |
+| `TLS_INCOMPLETE_HS` | `INFO` | ClientHello observed without matching ServerHello within capture |
+| `HTTP_BASIC_AUTH` | `LOW` | Plaintext `Authorization:` header (masked unless `--reveal-secrets`) |
+| `HTTP_COOKIE_CLEARTEXT` | `INFO` | Plaintext `Cookie:` / `Set-Cookie:` (masked unless `--reveal-secrets`) |
+
+---
+
+## 4. Security, Redaction & Sanitization Rules
+
+1. **Default redaction:** Replace values after `Authorization: Basic`, `Authorization: Bearer`, `Cookie:`, and `Set-Cookie:` with `********` (keeping scheme prefix only if helpful, e.g., `Basic ********`).
+2. **Terminal escape defense:** Strip ASCII `0x00–0x1F` (except safe spacing converted to single space) and `0x7F–0x9F` (plus ANSI CSI sequences) from packet-derived display strings before emitting to `table` or `md` output. JSON escaping is handled by `serde_json`.
+3. **Filter-command quoting:** Safely quote file paths containing spaces/metacharacters when rendering `tshark_cmd` hints (never execute them).
+4. **No secret leakage in tests/logs:** Even unit tests use synthetic placeholder values like `Basic dGVzdDp0ZXN0` and `.example.test` domains.
+
+---
+
+## 5. Acceptance Criteria
+
+### `v0.1.0` Done When
+* Reads both valid `.pcap` and `.pcapng` files (endianness-safe, streaming)
+* Handles truncated/corrupt byte buffers without panicking (`malformed_packets` incremented)
+* Produces accurate summary, protocol breakdown, top talkers, and canonical bidirectional flows
+* Supports `table` and `json` (`schema_version: "1.0"`), `-o`, `--top`, `--max-flows`, `--no-color`, `NO_COLOR`
+* Passes `fmt`, `clippy -D warnings`, and `test` on Linux, macOS, and Windows CI
+* Uses `#![forbid(unsafe_code)]` and zero binary `.pcap` files in git
+
+### `v0.2.0` Done When
+* All analyzers listed above work with bounded state and `limits_hit` reporting
+* Every finding emits bounded `evidence_frames` (`<= 20`), `total_evidence_count`, `wireshark_filter`, `tshark_cmd`, and `heuristic` flag
+* `--show-filters`, `--format md`, `--only`, `--filter-ip`, `--tcp-isn`, `--udp-gaps`, `--reveal-secrets`, and `--strict` behave exactly per this spec
+* Secret-redaction and ANSI-escaping unit tests pass

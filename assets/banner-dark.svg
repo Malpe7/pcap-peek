@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="pcap-peek banner">
+  <defs>
+    <linearGradient id="bg-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="55%" stop-color="#0d1526"/>
+      <stop offset="100%" stop-color="#0f1b2e"/>
+    </linearGradient>
+    <linearGradient id="accent-dark" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <pattern id="grid-dark" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" stroke-width="0.7" opacity="0.55"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="320" rx="16" fill="url(#bg-dark)"/>
+  <rect width="1200" height="320" rx="16" fill="url(#grid-dark)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="318.5" rx="15.5" fill="none" stroke="#24344d" stroke-width="1.5"/>
+
+  <rect x="0" y="0" width="1200" height="4" rx="2" fill="url(#accent-dark)"/>
+
+  <g opacity="0.85">
+    <path d="M 760 164 L 810 164 L 826 118 L 844 206 L 862 142 L 878 164 L 930 164 L 948 92 L 968 224 L 986 150 L 1002 164 L 1054 164 L 1070 128 L 1086 184 L 1102 164 L 1152 164"
+          fill="none" stroke="url(#accent-dark)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="826" cy="118" r="4" fill="#38bdf8"/>
+    <circle cx="948" cy="92" r="5" fill="#22d3ee"/>
+    <circle cx="1070" cy="128" r="4" fill="#34d399"/>
+    <rect x="760" y="232" width="390" height="24" rx="6" fill="#111c32" stroke="#24344d" stroke-width="1"/>
+    <text x="776" y="248" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#64748b">SYN · ACK · RETRANS · DNS · TLS · ARP</text>
+  </g>
+
+  <circle cx="64" cy="54" r="6" fill="#f87171"/>
+  <circle cx="86" cy="54" r="6" fill="#fbbf24"/>
+  <circle cx="108" cy="54" r="6" fill="#34d399"/>
+  <text x="130" y="59" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" fill="#64748b">~/triage $ pcap-peek capture.pcapng</text>
+
+  <text x="58" y="156" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="78" font-weight="700" fill="#f8fafc" letter-spacing="-2">pcap-peek</text>
+
+  <text x="60" y="198" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" fill="#94a3b8">
+    1-second offline PCAP / PCAPNG triage before opening Wireshark
+  </text>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600">
+    <rect x="60" y="226" width="108" height="30" rx="15" fill="#0c263b" stroke="#38bdf8" stroke-width="1"/>
+    <text x="114" y="245" text-anchor="middle" fill="#7dd3fc">PURE RUST</text>
+
+    <rect x="180" y="226" width="136" height="30" rx="15" fill="#092924" stroke="#34d399" stroke-width="1"/>
+    <text x="248" y="245" text-anchor="middle" fill="#6ee7b7">FORBID UNSAFE</text>
+
+    <rect x="328" y="226" width="130" height="30" rx="15" fill="#172033" stroke="#64748b" stroke-width="1"/>
+    <text x="393" y="245" text-anchor="middle" fill="#cbd5e1">ZERO LIBPCAP</text>
+
+    <rect x="470" y="226" width="100" height="30" rx="15" fill="#172033" stroke="#64748b" stroke-width="1"/>
+    <text x="520" y="245" text-anchor="middle" fill="#cbd5e1">OFFLINE</text>
+  </g>
+</svg>

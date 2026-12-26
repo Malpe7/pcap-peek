@@ -1,0 +1,48 @@
+name: Feature request
+description: Suggest a new analyzer, protocol heuristic, output format, or workflow improvement
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - New analyzer / protocol heuristic
+        - Output format (table / json / md / sarif / tui)
+        - CLI ergonomics & flags
+        - Performance / memory
+        - Packaging & CI
+        - Documentation
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What triage pain or repetitive Wireshark/`tshark` task does this remove?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed CLI / behavior
+      description: Show an example command or expected output if possible.
+    validations:
+      required: true
+
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Zero-dependency / safety notes
+      description: Does this stay pure Rust, offline, bounded-memory, and free of `libpcap`/`tshark`?
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I would be interested in submitting a PR for this feature.
+          required: false
