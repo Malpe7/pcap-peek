@@ -9,13 +9,13 @@
 
 ## 1. CLI Interface
 
-### Default Command (`v0.1.0` – `v0.2.0`)
+### Default Command
 
 ```text
 pcap-peek [OPTIONS] <INPUT>
 ```
 
-* `<INPUT>`: Path to `.pcap` or `.pcapng` file. (`-` for `stdin` arrives in `v0.3.0`.)
+* `<INPUT>`: Path to `.pcap` or `.pcapng` file, or `-` to stream from standard input without buffering the full capture.
 
 | Flag | Phase | Default | Behavior |
 | :--- | :---: | :--- | :--- |
@@ -33,11 +33,11 @@ pcap-peek [OPTIONS] <INPUT>
 | `--no-color` | `v0.1` | auto | Suppress ANSI colors (also respects `NO_COLOR` & non-TTY) |
 | `-v, --verbose` | `v0.1` | `false` | Emit diagnostic summary of skipped malformed frames |
 
-### Planned Subcommands (`v0.3.0+`)
+### Subcommands (`v0.3.0`)
 
-* `pcap-peek diff <BASELINE> <INCIDENT>` — Compare two captures and highlight delta findings
-* `pcap-peek flow <ID> [--tcp-isn]` — Detailed single-flow breakdown
-* `pcap-peek completions <SHELL>` — Generate shell completions via `clap_complete`
+* `pcap-peek diff <BASELINE> <INCIDENT>` — Show signed packet/byte/error/duration/finding deltas and new/resolved findings. At most one input may be `-` for stdin.
+* `pcap-peek flow <ID> [INPUT]` — Print a single one-based flow row as JSON; `INPUT` defaults to `-` (stdin).
+* `pcap-peek completions <SHELL>` — Generate shell completions via `clap_complete` for `bash`, `elvish`, `fish`, `powershell`, or `zsh`.
 
 ### Exit Codes
 
@@ -47,6 +47,8 @@ pcap-peek [OPTIONS] <INPUT>
 | `1` | `--strict` enabled and at least one `HIGH` finding emitted |
 | `2` | Invalid CLI arguments or conflicting flags |
 | `3` | File I/O failure or unrecognized capture header |
+
+`flow` returns `2` when the requested flow ID is not present. Supplying no command and no `<INPUT>` also returns `2`.
 
 ---
 
@@ -71,6 +73,21 @@ pcap-peek [OPTIONS] <INPUT>
     "packets_per_sec": 0.0,
     "megabits_per_sec": 0.0
   },
+  "icmp": {
+    "destination_unreachable": 1,
+    "fragmentation_needed": 1
+  },
+  "udp": {
+    "packets": 4,
+    "fragmented_packets": 1,
+    "fragment_ratio_percent": 25.0
+  },
+  "dhcp": {
+    "packets": 2,
+    "hostnames": [
+      { "hostname": "workstation-7", "packets": 1 }
+    ]
+  },
   "protocols": [
     { "name": "TCP", "layer": "L4", "packets": 0, "bytes": 0, "percent_packets": 0.0 }
   ],
@@ -88,7 +105,9 @@ pcap-peek [OPTIONS] <INPUT>
       "syn_count": 0,
       "fin_count": 0,
       "rst_count": 0,
-      "initial_syn_seq": null
+      "initial_syn_seq": null,
+      "handshake_rtt_ms": null,
+      "tls_sni": "www.example.test"
     }
   ],
   "findings": [
@@ -115,6 +134,10 @@ pcap-peek [OPTIONS] <INPUT>
 
 ### Schema Compatibility Rule
 Within `1.0`, fields may be **added** in minor versions only when optional or non-breaking; renaming or removing fields requires bumping `schema_version` to `"2.0"`.
+
+`top_flows[].handshake_rtt_ms` is an optional TCP metric, populated after observing a complete `SYN -> SYN-ACK -> ACK` handshake. It approximates the `SYN` to `SYN-ACK` elapsed time in milliseconds and is `null` when the handshake is incomplete or timestamps are unavailable.
+`top_flows[].tls_sni`, `icmp`, and `udp` are additive fields. The optional `tls_sni` field is omitted when no SNI was captured; the `icmp` and `udp` objects are omitted when all their counters are zero.
+The optional `dhcp` object is omitted when no DHCPv4 packets are observed. It counts packets on UDP ports 67/68 and includes sanitized DHCP Option 12 hostname counts, with at most 10,000 unique hostnames; saturation is reported as `"max_dhcp_hosts"` in `limits_hit`.
 
 ---
 
@@ -168,3 +191,8 @@ Thresholds are conservative triage defaults and should live as named constants i
 * Every finding emits bounded `evidence_frames` (`<= 20`), `total_evidence_count`, `wireshark_filter`, `tshark_cmd`, and `heuristic` flag
 * `--show-filters`, `--format md`, `--only`, `--filter-ip`, `--tcp-isn`, `--udp-gaps`, `--reveal-secrets`, and `--strict` behave exactly per this spec
 * Secret-redaction and ANSI-escaping unit tests pass
+
+### `v0.3.0` Done When
+* File and stdin inputs share the bounded streaming reader; neither mode reads the entire capture into memory.
+* `diff`, `flow`, and `completions` subcommands return the documented output and exit statuses.
+* Stress tests exercise truncated slices and deterministic corrupt frames without panics.

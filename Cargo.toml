@@ -1,0 +1,25 @@
+[package]
+name = "pcap-peek"
+version = "0.3.0"
+edition = "2024"
+description = "Fast offline PCAP/PCAPNG triage CLI"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Malpe7/pcap-peek"
+
+[dependencies]
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive"] }
+clap_complete = "4.6.12"
+comfy-table = "8.0.1"
+etherparse = "0.21.2"
+pcap-parser = "0.17.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+simple-dns = "0.13.1"
+thiserror = "2.0.24"
+tls-parser = "0.12.2"
+
+# The profile that 'dist' will build with
+[profile.dist]
+inherits = "release"
+lto = "thin"

@@ -28,7 +28,7 @@
 </div>
 
 > [!NOTE]
-> **Status:** Early active development (`v0.1.0` scaffold phase). No `crates.io` release or prebuilt binaries are published yet — watch the repository or check [Releases](https://github.com/Malpe7/pcap-peek/releases) for the first tagged build.
+> **Status:** Preparing the first public showcase release (`v0.3.0`). No release binaries or `crates.io` package have been published yet — check [Releases](https://github.com/Malpe7/pcap-peek/releases) for the first tagged build.
 
 ---
 
@@ -42,12 +42,14 @@ Opening a multi-megabyte `.pcapng` file in Wireshark or remembering exact `tshar
 * **Exact frame numbers** as evidence
 * **Copy-paste Wireshark and `tshark` filters** to pivot deeper when you need packet-level inspection
 
-<!--
-  After building v0.1/v0.2 and running `vhs assets/demo.tape`, uncomment the demo image below:
-  <p align="center">
-    <img src="./assets/demo.gif" alt="pcap-peek terminal demo" width="88%">
-  </p>
--->
+<!-- Add the generated demo GIF here after running `vhs assets/demo.tape`. -->
+
+To regenerate the demo from the repository root, build the release binary, place a sanitized capture at the gitignored `local-captures/demo.pcapng` path, then run:
+
+```bash
+cargo build --release --locked
+vhs assets/demo.tape
+```
 
 ### Target Terminal Output
 
@@ -94,31 +96,33 @@ pcap-peek v0.2.0  |  capture.pcapng (PCAPNG, 1 iface, Ethernet)
 
 ## Features
 
-### Planned in `v0.1.0` — Core Streaming MVP
+### `v0.1.0` — Core Streaming MVP
 * **Format detection:** Legacy `.pcap` and multi-section `.pcapng` via pure-Rust streaming (`pcap-parser` + `etherparse`)
 * **Overview & metrics:** Format, interface count, linktype, total/malformed packets, duration, byte volume, average packet size, `pps`, `Mbps`
-* **Protocol breakdown:** L2 (`Ethernet`, `VLAN`, `ARP`), L3 (`IPv4`, `IPv6`, `ICMP`, `ICMPv6`), L4 (`TCP`, `UDP`), and L7 heuristics (`DNS`, `HTTP`, `TLS`, `SSH`, `DHCP`, `NTP`, `QUIC`)
+* **Protocol breakdown:** L2 (`Ethernet`, `VLAN`, `ARP`), L3 (`IPv4`, `IPv6`, `ICMP`, `ICMPv6`), L4 (`TCP`, `UDP`), and L7 heuristics (`DNS`, `HTTP`, `TLS`, `DHCP`)
 * **Top talkers & bidirectional flows:** Canonicalized 5-tuple accounting with byte/packet counts and TCP flag summaries
 * **Outputs:** Clean terminal tables (`comfy-table`) and versioned JSON (`--format json`, `schema_version: "1.0"`)
 * **Color-safe CLI:** Honors `--no-color`, `NO_COLOR`, and disables ANSI codes automatically when piped
 
-### Planned in `v0.2.0` — Triage Engine & Pivot Filters
+### `v0.2.0` — Triage Engine & Pivot Filters
 * **TCP health engine:** Directional `seq`/`ack` tracking for retransmissions, out-of-order packets, DupACK bursts, zero-window stalls, unanswered SYN floods/scans, RST spikes, approximate handshake RTT, and optional raw initial sequence numbers (`--tcp-isn`)
 * **UDP & fragmentation:** IPv4/IPv6 fragment ratios, incomplete fragment groups, asymmetric UDP floods, and optional heuristic gap detection (`--udp-gaps`)
 * **L2 / L3 / L7 inspection (no decryption):**
   * **ARP:** Multiple MAC addresses claiming the same IP (spoofing candidates)
   * **ICMP / ICMPv6:** Elevated Destination Unreachable and Fragmentation Needed (MTU) counts
-  * **DNS:** Top domains, `NXDOMAIN` rate, high Shannon-entropy labels (tunneling/DGA suspicion), `TXT`/`NULL` spikes
+  * **DNS:** Top domains, `NXDOMAIN` rate, and high Shannon-entropy labels (tunneling/DGA suspicion)
   * **TLS:** SNI extraction, legacy TLS 1.0/1.1 warnings, incomplete handshakes
-  * **HTTP:** Method/host/path summary, `4xx/5xx` ratios, and **redacted** `Authorization` / `Cookie` findings
+  * **HTTP:** Method/host/path summary and **redacted** `Authorization` / `Cookie` findings
 * **Pivot filters & CI mode:** `--show-filters` (Wireshark + `tshark` commands), `--format md` ticket-ready reports, and `--strict` exit code (`1` on `HIGH` findings)
 
-### Planned in `v0.3.0+` — Resilience & Power Workflows
-* **Bounded-memory guardrails:** Configurable `--max-flows` and explicit `limits_hit` transparency
-* **Piped input:** `gunzip -c large.pcap.gz | pcap-peek -`
-* **Baseline diffing:** `pcap-peek diff baseline.pcap incident.pcap`
-* **Shell completions** (`bash`, `zsh`, `fish`, PowerShell)
+### `v0.3.0` Showcase Workflows
+* **Streaming stdin:** `cat capture.pcapng | pcap-peek -`
+* **Baseline diffing:** `pcap-peek diff baseline.pcap baseline-incident.pcap`
+* **Flow lookup:** `pcap-peek flow 1 capture.pcapng` (or pipe a capture to `pcap-peek flow 1`)
+* **Shell completions:** `bash`, `zsh`, `fish`, and PowerShell via `pcap-peek completions <SHELL>`
+* **Cross-platform release setup:** `cargo-dist` configuration and GitHub release workflow
 * **Optional TUI (`v0.4+`):** Interactive explorer behind a feature flag (`ratatui`)
+* **Planned protocol analysis:** SSH, NTP, and QUIC summaries; DNS `TXT`/`NULL` spikes; and HTTP `4xx/5xx` ratios are not implemented yet.
 
 > [!IMPORTANT]
 > **Heuristic transparency:** TCP retransmission vs. out-of-order classification, UDP sequence gaps, ARP spoofing candidates, and DNS entropy flags are **triage heuristics**, not verdicts. Every finding includes `evidence_frames` and a Wireshark/`tshark` filter so you can verify it against the raw frames.
@@ -127,19 +131,16 @@ pcap-peek v0.2.0  |  capture.pcapng (PCAPNG, 1 iface, Ethernet)
 
 ## Installation
 
-Once `v0.1.0` is pushed and tagged, you will be able to install `pcap-peek` with zero external dependencies:
+Build and install the current source with:
 
 ```bash
-# Build from source (available as soon as v0.1.0 lands on main)
+# Build from source
 git clone https://github.com/Malpe7/pcap-peek.git
 cd pcap-peek
 cargo install --path . --locked
-
-# Direct from GitHub
-cargo install --git https://github.com/Malpe7/pcap-peek --locked
 ```
 
-Prebuilt Linux, macOS, and Windows binaries (plus one-line `curl | sh` / PowerShell installers via `cargo-dist`) and `crates.io` publication are scheduled for `v0.3.0` / `v0.4.0`.
+Prebuilt Linux, macOS, and Windows binaries plus shell and PowerShell installers are configured with `cargo-dist`; they will be published when the `v0.3.0` release tag is pushed. No release binaries or `crates.io` package have been published yet.
 
 ---
 
@@ -166,17 +167,27 @@ pcap-peek capture.pcapng --reveal-secrets
 
 # 7) Inspect raw initial TCP SYN sequence numbers (debugging / CTFs)
 pcap-peek capture.pcapng --tcp-isn
+
+# 8) Stream a capture through stdin without loading the complete file
+cat capture.pcapng | pcap-peek - --format json
+
+# 9) Compare two captures and inspect one flow
+pcap-peek diff baseline.pcapng incident.pcapng
+pcap-peek flow 1 incident.pcapng
+
+# 10) Generate shell completions
+pcap-peek completions bash
 ```
 
 > [!TIP]
 > **CI & automation exit codes:** `0` = completed cleanly (or no `HIGH` findings in `--strict` mode), `1` = `HIGH` finding detected with `--strict`, `2` = invalid CLI arguments, `3` = I/O or unreadable capture header.
 
 <details>
-<summary><b>CLI Flag Reference (v0.1–v0.2 spec)</b></summary>
+<summary><b>CLI Reference (v0.1–v0.3)</b></summary>
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
-| `<INPUT>` | required | Path to `.pcap` / `.pcapng` (`-` for `stdin` in `v0.3.0`) |
+| `<INPUT>` | required | Path to `.pcap` / `.pcapng`, or `-` for streaming stdin |
 | `--format <table\|json\|md>` | `table` | Output renderer (`md` in `v0.2.0`) |
 | `-o, --output <FILE>` | stdout | Write rendered report to file |
 | `--show-filters` | `false` | Print Wireshark and `tshark` filter commands |
@@ -190,6 +201,14 @@ pcap-peek capture.pcapng --tcp-isn
 | `--strict` | `false` | Exit with code `1` if any `HIGH` finding exists |
 | `--no-color` | auto | Disable ANSI terminal colors (also respects `NO_COLOR`) |
 | `-v, --verbose` | `false` | Report skipped malformed packet reasons |
+
+Subcommands:
+
+| Command | Behavior |
+| :--- | :--- |
+| `diff <BASELINE> <INCIDENT>` | Signed counter deltas plus new and resolved findings; accepts at most one `-` stdin input |
+| `flow <ID> [INPUT]` | Print one one-based flow row as JSON; `INPUT` defaults to stdin |
+| `completions <SHELL>` | Generate completions for `bash`, `elvish`, `fish`, `powershell`, or `zsh` |
 
 </details>
 
@@ -264,28 +283,31 @@ Read [`ARCHITECTURE.md`](./ARCHITECTURE.md) for module boundaries, memory guardr
 ## Benchmarks
 
 > [!WARNING]
-> **Pending measurement (`v0.3.0`):** No benchmark numbers are claimed yet. Once `v0.3.0` lands, real measurements will be recorded on a synthetic/sanitized large `.pcapng` capture using the exact command below.
+> **Pending measurement:** No benchmark numbers are claimed. Run these commands on a large sanitized capture stored at the gitignored path `./local-captures/large-sanitized.pcapng`, then record the actual output, capture size, CPU, and OS.
 
 ```bash
-# Reproducible comparison template (Linux)
-hyperfine --warmup 2 \
-  'pcap-peek bench.pcapng --format json > /dev/null' \
-  'tshark -r bench.pcapng -q -z io,stat,0 > /dev/null'
-/usr/bin/time -v pcap-peek bench.pcapng --format json > /dev/null
+# Build the release binary, then compare both tools on the same sanitized capture (Linux)
+cargo build --release --locked
+hyperfine --warmup 2 --runs 5 \
+  './target/release/pcap-peek ./local-captures/large-sanitized.pcapng --format json > /dev/null' \
+  'tshark -r ./local-captures/large-sanitized.pcapng -q -z io,stat,0 > /dev/null'
+/usr/bin/time -v ./target/release/pcap-peek ./local-captures/large-sanitized.pcapng --format json > /dev/null
 ```
+
+`tshark` is only an optional comparison tool in this local benchmark; the `pcap-peek` build does not invoke it.
 
 | Capture Size | Tool | Wall Time | Peak RSS | External Deps |
 | :--- | :--- | :---: | :---: | :---: |
-| *TBD (e.g. ~250 MB)* | `pcap-peek` | *TBD* | *TBD* | None |
-| *TBD (e.g. ~250 MB)* | `tshark` | *TBD* | *TBD* | `libpcap` / Wireshark |
+| *TBD* | `pcap-peek` | *TBD* | *TBD* | None |
+| *TBD* | `tshark` | *TBD* | *TBD* | `libpcap` / Wireshark |
 
 ---
 
 ## Roadmap
 
-- [ ] **`v0.1.0`** — Streaming `.pcap`/`.pcapng` reader, summary/protocols/top talkers, table & JSON output, `PacketBuilder` tests, CI matrix
-- [ ] **`v0.2.0`** — TCP health engine, UDP/ARP/ICMP/DNS/TLS/HTTP triage, redacted secrets, Wireshark/`tshark` pivots, Markdown & `--strict`
-- [ ] **`v0.3.0`** — Bounded-memory fuzz/stress tests, `stdin` (`-`), `diff`, real benchmarks, demo GIF, `cargo-dist` cross-platform releases
+- [x] **`v0.1.0`** — Streaming `.pcap`/`.pcapng` reader, summary/protocols/top talkers, table & JSON output, `PacketBuilder` tests, CI matrix
+- [x] **`v0.2.0`** — TCP health engine, UDP/ARP/ICMP/DNS/TLS/HTTP triage, redacted secrets, Wireshark/`tshark` pivots, Markdown & `--strict`
+- [ ] **`v0.3.0`** — Showcase release publication after local benchmark measurements and demo GIF generation
 - [ ] **`v0.4.0 → v1.0.0`** — `crates.io` publish, Homebrew/AUR packaging, community analyzers, optional `ratatui` `--tui` explorer
 
 ---
