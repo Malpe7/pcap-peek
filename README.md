@@ -347,6 +347,8 @@ hyperfine --shell=default --warmup 2 --runs 5 --export-json hyperfine.json \
 | `big-demo.pcapng` (827.278 MiB; 2,796,561 records) | `pcap-peek` | 564.0 ± 9.4 ms | 49.9 ± 0.1 MiB | None |
 | `big-demo.pcapng` (827.278 MiB; 2,796,561 records) | `tshark` | 78.814 ± 2.055 s | 2,185.1 ± 2.4 MiB | `libpcap` / Wireshark |
 
+*On `big-demo.pcapng`, `pcap-peek` reported 297,142 malformed and 276,704 truncated records, and counted/skipped 2,160,842 records across 116 unrecognized raw linktype IDs. Subtracting the malformed and unknown-linktype counts leaves 338,577 records, but that is not a fully dissected-packet count: 128,351 Linux SLL/SLL2 records are recognized only for counting, while the packet dissector handles Ethernet and raw IP. This is not an apples-to-apples comparison with `tshark`'s full dissection. Supporting selected linktypes found in this capture is a candidate for v0.3.1 / v0.4.0.*
+
 ---
 
 ## Roadmap
