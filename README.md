@@ -18,14 +18,14 @@
   </p>
 
   <p>
-    <a href="#why-pcap-peek"><img alt="Why" src="https://img.shields.io/badge/Why-overview-64748b?style=flat&amp;labelColor=0f172a"></a>
-    <a href="#features"><img alt="Features" src="https://img.shields.io/badge/Features-analysis-475569?style=flat&amp;labelColor=0f172a"></a>
-    <a href="#installation"><img alt="Install" src="https://img.shields.io/badge/Install-binaries-0f766e?style=flat&amp;labelColor=0f172a"></a>
-    <a href="#usage"><img alt="Usage" src="https://img.shields.io/badge/Usage-cli-0369a1?style=flat&amp;labelColor=0f172a"></a>
-    <a href="#architecture"><img alt="Architecture" src="https://img.shields.io/badge/Arch-design-6d5e87?style=flat&amp;labelColor=0f172a"></a>
-    <a href="#benchmarks"><img alt="Benchmarks" src="https://img.shields.io/badge/Benchmarks-results-8a6d3b?style=flat&amp;labelColor=0f172a"></a>
-    <a href="#contributing"><img alt="Contributing" src="https://img.shields.io/badge/Contrib-guide-52796f?style=flat&amp;labelColor=0f172a"></a>
-    <a href="#security--privacy"><img alt="Security & Privacy" src="https://img.shields.io/badge/Security-privacy-6b7280?style=flat&amp;labelColor=0f172a"></a>
+    <a href="#why-pcap-peek">Why</a> ·
+    <a href="#features">Features</a> ·
+    <a href="#installation">Install</a> ·
+    <a href="#usage">Usage</a> ·
+    <a href="#architecture">Architecture</a> ·
+    <a href="#benchmarks">Benchmarks</a> ·
+    <a href="#contributing">Contributing</a> ·
+    <a href="#security--privacy">Security</a>
   </p>
 </div>
 
