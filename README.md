@@ -30,7 +30,7 @@
 </div>
 
 > [!NOTE]
-> **Status:** `v0.3.0` remains live on GitHub Releases; `v0.3.1` is being published. Publishing to `crates.io` is planned.
+> **Status:** The `v0.3.1` release is live on GitHub Releases, with prebuilt binaries and installers available. Publishing to `crates.io` is planned.
 
 ---
 
@@ -143,7 +143,7 @@ HIGH TCP_RETRANS: 235 retransmission(s) observed in 192.0.2.1:102 ↔ 192.0.2.3:
 
 ## Installation
 
-Install directly from the Git repository, from a local checkout, or with the generated installers. The `cargo-dist` installer URLs below target the v0.3.1 release artifacts and become available when its GitHub Release is published.
+Install directly from the Git repository, from a local checkout, or with the generated installers. The `cargo-dist` installer URLs below are available from the published v0.3.1 release artifacts (`pcap-peek-installer.sh` and `pcap-peek-installer.ps1`).
 
 ```bash
 # Install the v0.3.1 tag from Git
@@ -163,7 +163,7 @@ PowerShell installer:
 irm https://github.com/Malpe7/pcap-peek/releases/download/v0.3.1/pcap-peek-installer.ps1 | iex
 ```
 
-The configured release includes Linux, macOS, and Windows binaries. Installers and archives will be available from [GitHub Releases](https://github.com/Malpe7/pcap-peek/releases) after the v0.3.1 workflow succeeds; `crates.io` publication is planned.
+The configured release includes Linux, macOS, and Windows binaries. Installers and archives are available from [GitHub Releases](https://github.com/Malpe7/pcap-peek/releases); `crates.io` publication is planned.
 
 ---
 
@@ -370,7 +370,7 @@ hyperfine --shell=default --warmup 2 --runs 5 --export-json hyperfine.json \
 - [x] **`v0.2.0`** — TCP health engine, UDP/ARP/ICMP/DNS/TLS/HTTP triage, redacted secrets, Wireshark/`tshark` pivots, Markdown & `--strict`
 - [x] **`v0.3.0` implementation** — stdin, diff/flow/completions, demo GIF, real benchmark results, and `cargo-dist` workflow
 - [x] **Publish `v0.3.0`** — Release is live on GitHub Releases with prebuilt installers and archives
-- [ ] **Publish `v0.3.1`** — Add ICMPv6 Neighbor Discovery counters, SARIF output, and expanded synthetic coverage
+- [x] **Publish `v0.3.1`** — Release is live on GitHub Releases with prebuilt installers and archives
 - [ ] **`v0.4.0 → v1.0.0`** — `crates.io` publish, Homebrew/AUR packaging, community analyzers, optional `ratatui` `--tui` explorer
 
 ---
