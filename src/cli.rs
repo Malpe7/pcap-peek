@@ -104,8 +104,8 @@ pub struct DiffArgs {
     pub incident: PathBuf,
 
     /// Diff output format.
-    #[arg(long, value_enum, default_value_t = OutputFormat::Table)]
-    pub format: OutputFormat,
+    #[arg(long, value_enum, default_value_t = DiffOutputFormat::Table)]
+    pub format: DiffOutputFormat,
 
     /// Write the diff to a file instead of stdout.
     #[arg(short, long, value_name = "FILE")]
@@ -139,6 +139,20 @@ pub struct CompletionsArgs {
 /// Supported report formats.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, ValueEnum)]
 pub enum OutputFormat {
+    /// Human-readable terminal table.
+    #[default]
+    Table,
+    /// JSON output.
+    Json,
+    /// Markdown output.
+    Md,
+    /// SARIF 2.1.0 output.
+    Sarif,
+}
+
+/// Supported diff report formats.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, ValueEnum)]
+pub enum DiffOutputFormat {
     /// Human-readable terminal table.
     #[default]
     Table,

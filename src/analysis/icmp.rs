@@ -30,16 +30,12 @@ impl IcmpAnalyzer {
             self.fragmentation_evidence.record(frame);
         }
         if packet.icmpv6_neighbor_solicitation {
-            self.stats.icmpv6_neighbor_solicitation = self
-                .stats
-                .icmpv6_neighbor_solicitation
-                .saturating_add(1);
+            self.stats.icmpv6_neighbor_solicitation =
+                self.stats.icmpv6_neighbor_solicitation.saturating_add(1);
         }
         if packet.icmpv6_neighbor_advertisement {
-            self.stats.icmpv6_neighbor_advertisement = self
-                .stats
-                .icmpv6_neighbor_advertisement
-                .saturating_add(1);
+            self.stats.icmpv6_neighbor_advertisement =
+                self.stats.icmpv6_neighbor_advertisement.saturating_add(1);
         }
     }
 

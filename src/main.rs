@@ -88,9 +88,9 @@ fn run_diff(args: cli::DiffArgs) -> anyhow::Result<i32> {
         analyze_input(&args.incident, &options).context("incident capture analysis failed")?;
     let report = compare_reports(&baseline, &incident);
     let output = match args.format {
-        cli::OutputFormat::Table => render::diff::render_table(&report),
-        cli::OutputFormat::Json => render::json::render(&report)?,
-        cli::OutputFormat::Md => render::diff::render_markdown(&report),
+        cli::DiffOutputFormat::Table => render::diff::render_table(&report),
+        cli::DiffOutputFormat::Json => render::json::render(&report)?,
+        cli::DiffOutputFormat::Md => render::diff::render_markdown(&report),
     };
     write_output(&output, args.output.as_ref())?;
     Ok(0)
@@ -155,6 +155,7 @@ fn render_report(
         cli::OutputFormat::Table => render::table::render(report, color, show_filters),
         cli::OutputFormat::Json => render::json::render(report)?,
         cli::OutputFormat::Md => render::markdown::render(report, show_filters),
+        cli::OutputFormat::Sarif => render::sarif::render(report)?,
     })
 }
 

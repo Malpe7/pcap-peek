@@ -19,7 +19,7 @@ pcap-peek [OPTIONS] <INPUT>
 
 | Flag | Phase | Default | Behavior |
 | :--- | :---: | :--- | :--- |
-| `--format <table\|json\|md>` | `v0.1` (`md` `v0.2`) | `table` | Selects output renderer |
+| `--format <table\|json\|md\|sarif>` | `v0.1` (`md` `v0.2`; `sarif` `v0.3.1+`) | `table` | Selects output renderer; SARIF is available for default capture analysis, while `diff` supports table, JSON, or Markdown |
 | `-o, --output <FILE>` | `v0.1` | stdout | Writes report to `<FILE>` (disables ANSI colors) |
 | `--show-filters` | `v0.2` | `false` | Shows Wireshark & `tshark` filter pivots per finding |
 | `--top <N>` | `v0.1` | `10` | Max rows for top talkers, flows, and domains |
@@ -140,6 +140,9 @@ Within `1.0`, fields may be **added** in minor versions only when optional or no
 `top_flows[].handshake_rtt_ms` is an optional TCP metric, populated after observing a complete `SYN -> SYN-ACK -> ACK` handshake. It approximates the `SYN` to `SYN-ACK` elapsed time in milliseconds and is `null` when the handshake is incomplete or timestamps are unavailable.
 `top_flows[].tls_sni`, `icmp`, and `udp` are additive fields. The optional `tls_sni` field is omitted when no SNI was captured; the `icmp` and `udp` objects are omitted when all their counters are zero. The optional ICMPv6 Neighbor Discovery counters are `icmp.icmpv6_neighbor_solicitation` and `icmp.icmpv6_neighbor_advertisement`; each counter is omitted when zero.
 The optional `dhcp` object is omitted when no DHCPv4 packets are observed. It counts packets on UDP ports 67/68 and includes sanitized DHCP Option 12 hostname counts, with at most 10,000 unique hostnames; saturation is reported as `"max_dhcp_hosts"` in `limits_hit`.
+
+### SARIF 2.1.0 Output (`v0.3.1+`)
+`--format sarif` renders the current report's findings as a SARIF 2.1.0 document without changing the JSON schema or existing output formats. Findings are deterministically ordered, severity maps to SARIF `error`/`warning`/`note`, sanitized summaries and filter pivots are included as result properties, and a valid run with empty `results` is emitted when no findings exist. `diff --format` remains limited to `table`, `json`, and `md`.
 
 ---
 

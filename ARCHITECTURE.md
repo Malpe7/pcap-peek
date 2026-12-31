@@ -73,6 +73,7 @@ pcap-peek/
 │       ├── table.rs            # comfy-table terminal output (color-aware)
 │       ├── json.rs             # serde_json (schema v1.0)
 │       ├── markdown.rs         # ticket / PR friendly report
+│       ├── sarif.rs            # deterministic SARIF 2.1.0 findings export
 │       └── diff.rs             # baseline vs incident delta renderers
 └── tests/
     └── integration.rs          # in-memory PacketBuilder scenarios
@@ -89,7 +90,7 @@ flowchart TB
     P -->|"NormalizedPacket (borrowed)"| F["Optional --filter-ip / --only"]
     F --> A["Analyzers update owned compact state"]
     A -->|"EOF reached"| E["finalize() -> sorted Findings + redaction + sanitization"]
-    E --> O["render::{table, json, markdown}"]
+    E --> O["render::{table, json, markdown, sarif}"]
     O --> D["diff reports / flow lookup"]
 ```
 

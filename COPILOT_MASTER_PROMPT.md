@@ -193,3 +193,17 @@ Perform a read-only security, panic, and spec-compliance audit of the current di
 5. Check whether any docs/README claims contradict actual implemented CLI flags or contain placeholder/fabricated benchmarks.
 Report exact file:line citations sorted by severity. Do not modify files until I approve.
 ```
+
+---
+
+## Prompt 7 — Deterministic SARIF 2.1.0 Export
+
+```text
+Add `--format sarif` for default capture analysis without changing JSON `schema_version: "1.0"`, existing render formats, diff formats, or exit codes.
+
+1. Convert report findings to valid SARIF 2.1.0 using existing dependencies only.
+2. Keep rules and results deterministic, map severities to SARIF levels, and sanitize all packet-derived strings before serialization.
+3. Emit a valid run with empty `rules` and `results` arrays when no findings exist.
+4. Add tests for non-empty and empty findings plus sanitization, and update README.md, SPEC.md, and ARCHITECTURE.md.
+5. Run `cargo fmt --all -- --check`, `cargo clippy --all-targets --all-features -- -D warnings`, and `cargo test --all-features`.
+```

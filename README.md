@@ -112,7 +112,7 @@ HIGH TCP_RETRANS: 235 retransmission(s) observed in 192.0.2.1:102 ↔ 192.0.2.3:
 * **UDP & fragmentation:** IPv4/IPv6 fragment ratios, incomplete fragment groups, asymmetric UDP floods, and optional heuristic gap detection (`--udp-gaps`)
 * **L2 / L3 / L7 inspection (no decryption):**
   * **ARP:** Multiple MAC addresses claiming the same IP (spoofing candidates)
-  * **ICMP / ICMPv6:** Destination Unreachable and Fragmentation Needed (MTU) counts, plus ICMPv6 Neighbor Solicitation and Advertisement counters
+  * **ICMP / ICMPv6:** Destination Unreachable and Fragmentation Needed (MTU) counts
   * **DNS:** Top domains, `NXDOMAIN` rate, and high Shannon-entropy labels (tunneling/DGA suspicion)
   * **TLS:** SNI extraction, legacy TLS 1.0/1.1 warnings, incomplete handshakes
   * **HTTP:** Method/host/path summary and **redacted** `Authorization` / `Cookie` findings
@@ -125,6 +125,10 @@ HIGH TCP_RETRANS: 235 retransmission(s) observed in 192.0.2.1:102 ↔ 192.0.2.3:
 * **Flow lookup:** `pcap-peek flow 1 capture.pcapng` (or pipe a capture to `pcap-peek flow 1`)
 * **Shell completions:** `bash`, `zsh`, `fish`, and PowerShell via `pcap-peek completions <SHELL>`
 * **Cross-platform release setup:** `cargo-dist` configuration and GitHub release workflow
+
+### Added after the `v0.3.0` release
+* **ICMPv6 Neighbor Discovery:** Optional Neighbor Solicitation and Advertisement counters in the schema `1.0` ICMP summary
+* **SARIF export:** Deterministic SARIF 2.1.0 reports from findings with `--format sarif`
 
 ### Planned: `v0.4.0+`
 * Optional interactive TUI behind a feature flag (`ratatui`)
@@ -175,31 +179,34 @@ pcap-peek capture.pcapng --show-filters
 # 3) Machine-readable JSON report (schema v1.0)
 pcap-peek capture.pcapng --format json -o report.json
 
-# 4) Markdown report for tickets/PRs, failing CI if any HIGH finding exists
+# 4) SARIF 2.1.0 report for findings
+pcap-peek capture.pcapng --format sarif -o report.sarif
+
+# 5) Markdown report for tickets/PRs, failing CI if any HIGH finding exists
 pcap-peek capture.pcapng --format md --strict
 
-# 5) Focus on specific protocols and hosts
+# 6) Focus on specific protocols and hosts
 pcap-peek capture.pcapng --only tcp,dns --top 10 --filter-ip 10.0.0.5
 
-# 6) Reveal raw HTTP credential headers (masked by default)
+# 7) Reveal raw HTTP credential headers (masked by default)
 pcap-peek capture.pcapng --reveal-secrets
 
-# 7) Inspect raw initial TCP SYN sequence numbers (debugging / CTFs)
+# 8) Inspect raw initial TCP SYN sequence numbers (debugging / CTFs)
 pcap-peek capture.pcapng --tcp-isn
 
-# 8) Stream a capture through stdin without loading the complete file
+# 9) Stream a capture through stdin without loading the complete file
 cat capture.pcapng | pcap-peek - --format json
 
-# 9) Compare two captures and inspect one flow
+# 10) Compare two captures and inspect one flow
 pcap-peek diff baseline.pcapng incident.pcapng
 
-# 10) Inspect one flow from a capture
+# 11) Inspect one flow from a capture
 pcap-peek flow 1 incident.pcapng
 
-# 11) Diff with an incident capture streamed on stdin
+# 12) Diff with an incident capture streamed on stdin
 pcap-peek diff baseline.pcapng -
 
-# 12) Generate shell completions
+# 13) Generate shell completions
 pcap-peek completions bash
 ```
 
@@ -207,12 +214,12 @@ pcap-peek completions bash
 > **CI & automation exit codes:** `0` = completed cleanly (or no `HIGH` findings in `--strict` mode), `1` = `HIGH` finding detected with `--strict`, `2` = invalid CLI arguments, `3` = I/O or unreadable capture header.
 
 <details>
-<summary><b>CLI Reference (v0.3.0)</b></summary>
+<summary><b>CLI Reference (current main)</b></summary>
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
 | `<INPUT>` | required for analysis | Path to `.pcap` / `.pcapng`, or `-` for streaming stdin |
-| `--format <table\|json\|md>` | `table` | Output renderer |
+| `--format <table\|json\|md\|sarif>` | `table` | Output renderer (`sarif` is for analysis; `diff` supports table, JSON, or Markdown) |
 | `-o, --output <FILE>` | stdout | Write rendered report to file |
 | `--show-filters` | `false` | Include Wireshark and `tshark` filter commands in text reports |
 | `--top <N>` | `10` | Number of top talkers, flows, and domains |
@@ -353,7 +360,7 @@ hyperfine --shell=default --warmup 2 --runs 5 --export-json hyperfine.json \
 | `big-demo.pcapng` (827.278 MiB; 2,796,561 records) | `pcap-peek` | 564.0 ± 9.4 ms | 49.9 ± 0.1 MiB | None |
 | `big-demo.pcapng` (827.278 MiB; 2,796,561 records) | `tshark` | 78.814 ± 2.055 s | 2,185.1 ± 2.4 MiB | `libpcap` / Wireshark |
 
-*On `big-demo.pcapng`, `pcap-peek` counted and skipped 297,142 malformed/truncated records (276,704 truncated and 20,438 malformed without a truncation flag) and 2,160,842 records across 116 unrecognized raw linktype IDs. The remaining 338,577 records were neither in those two skipped groups nor all fully dissected: 128,351 Linux SLL/SLL2 records were recognized only for counting. The unknown records are spread across many IDs; the highest-count candidates are 192 (78,080 records), 204 (74,919), 119 (64,811), 122 (63,162), and 143 (56,710). This timing comparison is not apples-to-apples with `tshark`'s full dissection. Supporting selected linktypes from this capture is a `v0.3.1+` candidate.*
+*On `big-demo.pcapng`, `pcap-peek` counted and skipped 297,142 malformed/truncated records (276,704 truncated and 20,438 malformed without a truncation flag) and 2,160,842 records across 116 unrecognized raw linktype IDs. Subtracting those groups leaves 338,577 records, but only 210,226 were successfully dissected as Ethernet/Raw IP: 128,351 Linux SLL/SLL2 records were recognized only for counting, and malformed/truncated records are excluded. The unknown records are spread across many IDs; the highest-count candidates are 192 (78,080 records), 204 (74,919), 119 (64,811), 122 (63,162), and 143 (56,710). This timing comparison is not apples-to-apples with `tshark`'s full dissection. Supporting selected linktypes from this capture is a `v0.3.1+` candidate.*
 
 ---
 
