@@ -9,7 +9,7 @@
 
   <p>
     <a href="https://github.com/Malpe7/pcap-peek/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Malpe7/pcap-peek/ci.yml?branch=main&amp;style=flat&amp;logo=githubactions&amp;logoColor=f8fafc&amp;label=ci&amp;labelColor=1e293b"></a>
-    <a href="https://github.com/Malpe7/pcap-peek/releases"><img alt="Release v0.3.0" src="https://img.shields.io/github/v/release/Malpe7/pcap-peek?include_prereleases&amp;style=flat&amp;label=release&amp;labelColor=1e293b&amp;color=0ea5e9"></a>
+    <a href="https://github.com/Malpe7/pcap-peek/releases"><img alt="Release v0.3.1" src="https://img.shields.io/github/v/release/Malpe7/pcap-peek?include_prereleases&amp;style=flat&amp;label=release&amp;labelColor=1e293b&amp;color=0ea5e9"></a>
     <a href="./LICENSE-MIT"><img alt="License: MIT OR Apache-2.0" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat&amp;labelColor=1e293b"></a>
     <img alt="Rust: forbid(unsafe_code)" src="https://img.shields.io/badge/rust-forbid(unsafe__code)-059669?style=flat&amp;labelColor=1e293b">
     <img alt="Platforms: Linux, macOS, Windows" src="https://img.shields.io/badge/platform-linux%20%C2%B7%20macos%20%C2%B7%20windows-64748b?style=flat&amp;labelColor=1e293b">
@@ -30,7 +30,7 @@
 </div>
 
 > [!NOTE]
-> **Status:** The `v0.3.0` release is live on GitHub Releases, with prebuilt binaries and installers available. Publishing to `crates.io` is planned.
+> **Status:** `v0.3.0` remains live on GitHub Releases; `v0.3.1` is being published. Publishing to `crates.io` is planned.
 
 ---
 
@@ -126,7 +126,7 @@ HIGH TCP_RETRANS: 235 retransmission(s) observed in 192.0.2.1:102 ↔ 192.0.2.3:
 * **Shell completions:** `bash`, `zsh`, `fish`, and PowerShell via `pcap-peek completions <SHELL>`
 * **Cross-platform release setup:** `cargo-dist` configuration and GitHub release workflow
 
-### Added after the `v0.3.0` release
+### Included in `v0.3.1`
 * **ICMPv6 Neighbor Discovery:** Optional Neighbor Solicitation and Advertisement counters in the schema `1.0` ICMP summary
 * **SARIF export:** Deterministic SARIF 2.1.0 reports from findings with `--format sarif`
 
@@ -143,27 +143,27 @@ HIGH TCP_RETRANS: 235 retransmission(s) observed in 192.0.2.1:102 ↔ 192.0.2.3:
 
 ## Installation
 
-Install directly from the Git repository, from a local checkout, or with the generated installers. The `cargo-dist` installer URLs below are available from the published v0.3.0 release artifacts (`pcap-peek-installer.sh` and `pcap-peek-installer.ps1`).
+Install directly from the Git repository, from a local checkout, or with the generated installers. The `cargo-dist` installer URLs below target the v0.3.1 release artifacts and become available when its GitHub Release is published.
 
 ```bash
-# Install the v0.3.0 tag from Git
-cargo install --git https://github.com/Malpe7/pcap-peek --tag v0.3.0 --locked
+# Install the v0.3.1 tag from Git
+cargo install --git https://github.com/Malpe7/pcap-peek --tag v0.3.1 --locked
 
 # Install from a local checkout
 cargo install --path . --locked
 
 # Linux/macOS shell installer
 curl --proto '=https' --tlsv1.2 -LsSf \
-  https://github.com/Malpe7/pcap-peek/releases/download/v0.3.0/pcap-peek-installer.sh | sh
+  https://github.com/Malpe7/pcap-peek/releases/download/v0.3.1/pcap-peek-installer.sh | sh
 ```
 
 PowerShell installer:
 
 ```powershell
-irm https://github.com/Malpe7/pcap-peek/releases/download/v0.3.0/pcap-peek-installer.ps1 | iex
+irm https://github.com/Malpe7/pcap-peek/releases/download/v0.3.1/pcap-peek-installer.ps1 | iex
 ```
 
-The configured release includes Linux, macOS, and Windows binaries. Installers and archives are available from [GitHub Releases](https://github.com/Malpe7/pcap-peek/releases); `crates.io` publication is planned.
+The configured release includes Linux, macOS, and Windows binaries. Installers and archives will be available from [GitHub Releases](https://github.com/Malpe7/pcap-peek/releases) after the v0.3.1 workflow succeeds; `crates.io` publication is planned.
 
 ---
 
@@ -370,6 +370,7 @@ hyperfine --shell=default --warmup 2 --runs 5 --export-json hyperfine.json \
 - [x] **`v0.2.0`** — TCP health engine, UDP/ARP/ICMP/DNS/TLS/HTTP triage, redacted secrets, Wireshark/`tshark` pivots, Markdown & `--strict`
 - [x] **`v0.3.0` implementation** — stdin, diff/flow/completions, demo GIF, real benchmark results, and `cargo-dist` workflow
 - [x] **Publish `v0.3.0`** — Release is live on GitHub Releases with prebuilt installers and archives
+- [ ] **Publish `v0.3.1`** — Add ICMPv6 Neighbor Discovery counters, SARIF output, and expanded synthetic coverage
 - [ ] **`v0.4.0 → v1.0.0`** — `crates.io` publish, Homebrew/AUR packaging, community analyzers, optional `ratatui` `--tui` explorer
 
 ---
