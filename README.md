@@ -2,10 +2,10 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg">
-    <img alt="Zero-dependency Rust CLI for sub-second offline PCAP/PCAPNG triage before opening Wireshark." src="./assets/banner-dark.svg" width="100%">
+    <img alt="Rust CLI with zero external runtime/C dependencies for sub-second offline PCAP/PCAPNG triage before opening Wireshark." src="./assets/banner-dark.svg" width="100%">
   </picture>
 
-  <h3>Zero-dependency Rust CLI for sub-second offline PCAP/PCAPNG triage before opening Wireshark.</h3>
+  <h3>Rust CLI with zero external runtime/C dependencies for sub-second offline PCAP/PCAPNG triage before opening Wireshark.</h3>
 
   <p>
     <a href="https://github.com/Malpe7/pcap-peek/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Malpe7/pcap-peek/ci.yml?branch=main&amp;style=flat&amp;logo=githubactions&amp;logoColor=f8fafc&amp;label=ci&amp;labelColor=1e293b"></a>
@@ -123,7 +123,7 @@ HIGH TCP_RETRANS: 235 retransmission(s) observed in 192.0.2.1:102 ↔ 192.0.2.3:
 * **Streaming stdin:** `cat capture.pcapng | pcap-peek -`
 * **Baseline diffing:** `pcap-peek diff baseline.pcap baseline-incident.pcap`
 * **Flow lookup:** `pcap-peek flow 1 capture.pcapng` (or pipe a capture to `pcap-peek flow 1`)
-* **Shell completions:** `bash`, `zsh`, `fish`, and PowerShell via `pcap-peek completions <SHELL>`
+* **Shell completions:** `bash`, `elvish`, `fish`, `powershell`, and `zsh` via `pcap-peek completions <SHELL>`
 * **Cross-platform release setup:** `cargo-dist` configuration and GitHub release workflow
 
 ### Included in `v0.3.1`
@@ -334,6 +334,7 @@ flowchart LR
     E --> F1["table (TTY)"]
     E --> F2["json (v1.0)"]
     E --> F3["markdown"]
+    E --> F4["sarif (2.1.0)"]
 ```
 
 Read [`ARCHITECTURE.md`](./ARCHITECTURE.md) for module boundaries, memory guardrails, TCP wrapping-sequence arithmetic, and synthetic test design.

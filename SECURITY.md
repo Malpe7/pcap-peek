@@ -7,7 +7,8 @@ Because `pcap-peek` parses **untrusted, potentially adversarial network capture 
 | Version | Supported |
 | :--- | :---: |
 | `main` (pre-release / active development) | Yes |
-| `0.1.x` (once released) | Yes |
+| `0.3.x` (including `0.3.1`) | Yes |
+| `< 0.3.x` | No |
 
 ## Reporting a Vulnerability
 

@@ -63,7 +63,7 @@ Read [`AGENTS.md`](./AGENTS.md), [`SPEC.md`](./SPEC.md), and [`ARCHITECTURE.md`]
 | `src/reader/` | `pcap-parser` streaming loop + `etherparse` normalization |
 | `src/analysis/` | Bounded analyzers (`stats`, `tcp`, `udp`, `l2`, `l7/`) |
 | `src/findings.rs` | `Finding` schema, redaction, sanitization, filter builders |
-| `src/render/` | `table`, `json`, `markdown` (and future `diff`) renderers |
+| `src/render/` | Implemented `table`, `json`, `markdown`, `diff`, and `sarif` renderers |
 | `tests/` | Integration tests built with `etherparse::PacketBuilder` |
 
 ---
@@ -117,11 +117,9 @@ Prefer minimal in-memory packets built with `etherparse::PacketBuilder` rather t
 
 ## Good First Contribution Ideas
 
-* Add DHCPv4 hostname (`Option 12`) summary counters
-* Add ICMPv6 Neighbor Discovery summary counters
-* Implement a SARIF exporter derived from `schema_version: "1.0"` JSON output
-* Expand synthetic edge-case tests (stacked 802.1Q VLAN tags, IPv6 extension headers, truncated PCAPNG blocks)
-* Improve Wireshark/`tshark` filter accuracy notes
+* Add Linux SLL/SLL2 linktype parsing
+* Add SSH, NTP, or QUIC summaries
+* Add a `cargo-fuzz` harness for the streaming reader and packet parser
 
 ---
 
