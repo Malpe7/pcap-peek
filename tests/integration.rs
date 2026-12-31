@@ -6,9 +6,9 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use etherparse::{
-    ArpHardwareId, ArpOperation, ArpPacket, EtherType, Icmpv4Type, Icmpv6Type, PacketBuilder,
-    SingleVlanHeader, VlanHeader, icmpv4::DestUnreachableHeader,
-    icmpv6::NeighborAdvertisementHeader,
+    ArpHardwareId, ArpOperation, ArpPacket, EtherType, Icmpv4Type, Icmpv6Type, IpHeaders,
+    Ipv6Extensions, Ipv6Header, Ipv6RawExtHeader, PacketBuilder, SingleVlanHeader, VlanHeader,
+    icmpv4::DestUnreachableHeader, icmpv6::NeighborAdvertisementHeader, ip_number,
 };
 use pcap_peek::{AnalysisModule, AnalysisOptions, analyze};
 
@@ -218,6 +218,54 @@ fn ethernet_vlan_udp_frame(vlan_id: u16) -> Vec<u8> {
     builder
         .write(&mut frame, &[0])
         .expect("synthetic VLAN packet should serialize");
+    frame
+}
+
+fn ethernet_stacked_vlan_udp_frame() -> Vec<u8> {
+    let builder = PacketBuilder::ethernet2([0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11])
+        .double_vlan(
+            100.try_into()
+                .expect("synthetic outer VLAN identifier should be valid"),
+            200.try_into()
+                .expect("synthetic inner VLAN identifier should be valid"),
+        )
+        .ipv4([192, 0, 2, 40], [198, 51, 100, 40], 64)
+        .udp(53_040, 53_041);
+    let mut frame = Vec::with_capacity(builder.size(1));
+    builder
+        .write(&mut frame, &[0])
+        .expect("synthetic stacked VLAN packet should serialize");
+    frame
+}
+
+fn ethernet_ipv6_extension_udp_frame() -> Vec<u8> {
+    let extensions = Ipv6Extensions {
+        hop_by_hop_options: Some(
+            Ipv6RawExtHeader::new_raw(ip_number::IPV6_DEST_OPTIONS, &[0; 6])
+                .expect("synthetic hop-by-hop options should be valid"),
+        ),
+        destination_options: Some(
+            Ipv6RawExtHeader::new_raw(ip_number::UDP, &[0; 6])
+                .expect("synthetic destination options should be valid"),
+        ),
+        ..Ipv6Extensions::default()
+    };
+    let headers = IpHeaders::Ipv6(
+        Ipv6Header {
+            hop_limit: 64,
+            source: [0x20, 1, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+            destination: [0x20, 1, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2],
+            ..Ipv6Header::default()
+        },
+        extensions,
+    );
+    let builder = PacketBuilder::ethernet2([0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11])
+        .ip(headers)
+        .udp(53_042, 53_043);
+    let mut frame = Vec::with_capacity(builder.size(1));
+    builder
+        .write(&mut frame, &[0])
+        .expect("synthetic IPv6 extension packet should serialize");
     frame
 }
 
@@ -1258,6 +1306,53 @@ fn vlan_ids_are_included_in_protocol_counts() {
             .protocols
             .iter()
             .any(|protocol| protocol.layer == "L2" && protocol.name == "VLAN 123")
+    );
+}
+
+#[test]
+fn stacked_vlan_and_ipv6_extensions_parse_and_truncated_headers_are_counted() {
+    let stacked_vlan = ethernet_stacked_vlan_udp_frame();
+    let ipv6_extensions = ethernet_ipv6_extension_udp_frame();
+    let truncated_vlan = stacked_vlan
+        .get(..16)
+        .expect("synthetic truncated VLAN frame should contain part of its second tag");
+    let truncated_ipv6 = ipv6_extensions
+        .get(..58)
+        .expect("synthetic truncated IPv6 frame should contain part of its extension header");
+
+    let mut bytes = Vec::new();
+    pcap_header(&mut bytes);
+    append_pcap_record(&mut bytes, &stacked_vlan, 1);
+    append_pcap_record(&mut bytes, &ipv6_extensions, 2);
+    append_pcap_record(&mut bytes, truncated_vlan, 3);
+    append_pcap_record(&mut bytes, truncated_ipv6, 4);
+    let capture =
+        TempCapture::new(&bytes).expect("temporary encapsulation capture should be created");
+    let report = analyze(&capture.path, &AnalysisOptions::default())
+        .expect("encapsulation capture with truncated headers should analyze");
+
+    assert_eq!(report.summary.total_packets, 4);
+    assert_eq!(report.summary.malformed_packets, 2);
+    assert_eq!(report.summary.truncated_packets, 1);
+    assert!(
+        report
+            .protocols
+            .iter()
+            .any(|protocol| protocol.layer == "L2" && protocol.name == "VLAN 100")
+    );
+    assert!(
+        report
+            .protocols
+            .iter()
+            .any(|protocol| protocol.layer == "L2" && protocol.name == "VLAN 200")
+    );
+    assert!(
+        report
+            .protocols
+            .iter()
+            .any(|protocol| protocol.layer == "L4"
+                && protocol.name == "UDP"
+                && protocol.packets == 2)
     );
 }
 
