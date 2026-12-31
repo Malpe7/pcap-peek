@@ -30,7 +30,7 @@
 </div>
 
 > [!NOTE]
-> **Status:** The `v0.3.0` release is being prepared. Prebuilt binaries and installers are configured for GitHub Releases and will be available after the tagged release workflow succeeds. Publishing to `crates.io` is planned.
+> **Status:** The `v0.3.0` release is live on GitHub Releases, with prebuilt binaries and installers available. Publishing to `crates.io` is planned.
 
 ---
 
@@ -139,7 +139,7 @@ HIGH TCP_RETRANS: 235 retransmission(s) observed in 192.0.2.1:102 ↔ 192.0.2.3:
 
 ## Installation
 
-Install directly from the Git repository, from a local checkout, or with the generated installers. The `cargo-dist` installer URLs below are derived from this repository's generated v0.3.0 release artifacts (`pcap-peek-installer.sh` and `pcap-peek-installer.ps1`); they become live only after the release workflow publishes the tag.
+Install directly from the Git repository, from a local checkout, or with the generated installers. The `cargo-dist` installer URLs below are available from the published v0.3.0 release artifacts (`pcap-peek-installer.sh` and `pcap-peek-installer.ps1`).
 
 ```bash
 # Install the v0.3.0 tag from Git
@@ -159,7 +159,7 @@ PowerShell installer:
 irm https://github.com/Malpe7/pcap-peek/releases/download/v0.3.0/pcap-peek-installer.ps1 | iex
 ```
 
-The configured release includes Linux, macOS, and Windows binaries. The installers and archives will be available from [GitHub Releases](https://github.com/Malpe7/pcap-peek/releases) after the `v0.3.0` tag workflow succeeds; `crates.io` publication is planned.
+The configured release includes Linux, macOS, and Windows binaries. Installers and archives are available from [GitHub Releases](https://github.com/Malpe7/pcap-peek/releases); `crates.io` publication is planned.
 
 ---
 
@@ -347,7 +347,7 @@ hyperfine --shell=default --warmup 2 --runs 5 --export-json hyperfine.json \
 | `big-demo.pcapng` (827.278 MiB; 2,796,561 records) | `pcap-peek` | 564.0 ± 9.4 ms | 49.9 ± 0.1 MiB | None |
 | `big-demo.pcapng` (827.278 MiB; 2,796,561 records) | `tshark` | 78.814 ± 2.055 s | 2,185.1 ± 2.4 MiB | `libpcap` / Wireshark |
 
-*On `big-demo.pcapng`, `pcap-peek` reported 297,142 malformed and 276,704 truncated records, and counted/skipped 2,160,842 records across 116 unrecognized raw linktype IDs. Subtracting the malformed and unknown-linktype counts leaves 338,577 records, but that is not a fully dissected-packet count: 128,351 Linux SLL/SLL2 records are recognized only for counting, while the packet dissector handles Ethernet and raw IP. This is not an apples-to-apples comparison with `tshark`'s full dissection. Supporting selected linktypes found in this capture is a candidate for v0.3.1 / v0.4.0.*
+*On `big-demo.pcapng`, `pcap-peek` counted and skipped 297,142 malformed/truncated records (276,704 truncated and 20,438 malformed without a truncation flag) and 2,160,842 records across 116 unrecognized raw linktype IDs. The remaining 338,577 records were neither in those two skipped groups nor all fully dissected: 128,351 Linux SLL/SLL2 records were recognized only for counting. The unknown records are spread across many IDs; the highest-count candidates are 192 (78,080 records), 204 (74,919), 119 (64,811), 122 (63,162), and 143 (56,710). This timing comparison is not apples-to-apples with `tshark`'s full dissection. Supporting selected linktypes from this capture is a `v0.3.1+` candidate.*
 
 ---
 
@@ -356,7 +356,7 @@ hyperfine --shell=default --warmup 2 --runs 5 --export-json hyperfine.json \
 - [x] **`v0.1.0`** — Streaming `.pcap`/`.pcapng` reader, summary/protocols/top talkers, table & JSON output, `PacketBuilder` tests, CI matrix
 - [x] **`v0.2.0`** — TCP health engine, UDP/ARP/ICMP/DNS/TLS/HTTP triage, redacted secrets, Wireshark/`tshark` pivots, Markdown & `--strict`
 - [x] **`v0.3.0` implementation** — stdin, diff/flow/completions, demo GIF, real benchmark results, and `cargo-dist` workflow
-- [ ] **Publish `v0.3.0`** — Commit the release materials, confirm green cross-platform CI, then tag and publish
+- [x] **Publish `v0.3.0`** — Release is live on GitHub Releases with prebuilt installers and archives
 - [ ] **`v0.4.0 → v1.0.0`** — `crates.io` publish, Homebrew/AUR packaging, community analyzers, optional `ratatui` `--tui` explorer
 
 ---
