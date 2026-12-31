@@ -94,19 +94,32 @@ pub struct Flow {
     pub tls_sni: Option<String>,
 }
 
-/// Aggregate ICMP destination-unreachable and path-MTU counters.
+/// Aggregate ICMP reachability, path-MTU, and IPv6 Neighbor Discovery counters.
 #[derive(Clone, Copy, Debug, Default, Serialize)]
 pub struct IcmpStats {
     /// ICMP destination-unreachable messages excluding fragmentation-needed messages.
     pub destination_unreachable: u64,
     /// ICMP fragmentation-needed or Packet Too Big messages observed.
     pub fragmentation_needed: u64,
+    /// ICMPv6 Neighbor Solicitation messages observed.
+    #[serde(skip_serializing_if = "is_zero_counter")]
+    pub icmpv6_neighbor_solicitation: u64,
+    /// ICMPv6 Neighbor Advertisement messages observed.
+    #[serde(skip_serializing_if = "is_zero_counter")]
+    pub icmpv6_neighbor_advertisement: u64,
 }
 
 impl IcmpStats {
     fn is_zero(&self) -> bool {
-        self.destination_unreachable == 0 && self.fragmentation_needed == 0
+        self.destination_unreachable == 0
+            && self.fragmentation_needed == 0
+            && self.icmpv6_neighbor_solicitation == 0
+            && self.icmpv6_neighbor_advertisement == 0
     }
+}
+
+fn is_zero_counter(value: &u64) -> bool {
+    *value == 0
 }
 
 /// UDP traffic and IP fragmentation ratio counters.

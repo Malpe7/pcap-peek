@@ -127,7 +127,7 @@ Re-read AGENTS.md, SPEC.md, and ARCHITECTURE.md. Add the remaining v0.2.0 pure-R
 2. Implement:
    - `src/analysis/udp.rs` (fragment ratios, incomplete fragment groups bounded by 20,000 IDs, asymmetric bursts, opt-in `--udp-gaps`)
    - `src/analysis/l2.rs` (ARP IP->MAC conflict detection capped at 50,000 IPs / 8 MACs per IP, VLAN counts)
-   - `src/analysis/icmp.rs` (Destination Unreachable & Fragmentation Needed counters)
+   - `src/analysis/icmp.rs` (Destination Unreachable, Fragmentation Needed, and ICMPv6 Neighbor Solicitation/Advertisement counters)
    - `src/analysis/l7/dns.rs` (`NXDOMAIN` spike, Shannon entropy check excluding `in-addr.arpa`/`ip6.arpa`, capped domain tracking)
    - `src/analysis/l7/tls.rs` (ClientHello SNI, TLS 1.0/1.1 legacy warnings, incomplete handshake count)
    - `src/analysis/l7/http.rs` (bounded header scan; redact `Authorization`, `Cookie`, and `Set-Cookie` values by default unless `--reveal-secrets`)

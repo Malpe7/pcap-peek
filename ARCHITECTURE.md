@@ -62,7 +62,7 @@ pcap-peek/
 │   │   ├── tcp.rs              # wrapping seq/ack state machine, RTT, ISN
 │   │   ├── udp.rs              # fragmentation, asymmetry, opt-in counter gap heuristic
 │   │   ├── l2.rs               # ARP spoof candidate tracking & VLAN summary
-│   │   ├── icmp.rs             # ICMP/ICMPv6 unreachable & MTU counters
+│   │   ├── icmp.rs             # ICMP/ICMPv6 unreachable, MTU, and Neighbor Discovery counters
 │   │   └── l7/
 │   │       ├── mod.rs
 │   │       ├── dns.rs          # simple-dns + Shannon entropy

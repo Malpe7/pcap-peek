@@ -6,8 +6,9 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use etherparse::{
-    ArpHardwareId, ArpOperation, ArpPacket, EtherType, Icmpv4Type, PacketBuilder, SingleVlanHeader,
-    VlanHeader, icmpv4::DestUnreachableHeader,
+    ArpHardwareId, ArpOperation, ArpPacket, EtherType, Icmpv4Type, Icmpv6Type, PacketBuilder,
+    SingleVlanHeader, VlanHeader, icmpv4::DestUnreachableHeader,
+    icmpv6::NeighborAdvertisementHeader,
 };
 use pcap_peek::{AnalysisModule, AnalysisOptions, analyze};
 
@@ -180,6 +181,21 @@ fn ethernet_icmpv4_frame(icmp_type: Icmpv4Type) -> Vec<u8> {
     builder
         .write(&mut frame, &[])
         .expect("synthetic ICMP packet should serialize");
+    frame
+}
+
+fn ethernet_icmpv6_frame(icmp_type: Icmpv6Type, payload: &[u8]) -> Vec<u8> {
+    let builder = PacketBuilder::ethernet2([0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11])
+        .ipv6(
+            [0x20, 1, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+            [0x20, 1, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2],
+            64,
+        )
+        .icmpv6(icmp_type);
+    let mut frame = Vec::with_capacity(builder.size(payload.len()));
+    builder
+        .write(&mut frame, payload)
+        .expect("synthetic ICMPv6 packet should serialize");
     frame
 }
 
@@ -1195,6 +1211,37 @@ fn icmp_unreachable_and_fragmentation_needed_counters_are_reported() {
 
     assert_eq!(report.icmp.destination_unreachable, 1);
     assert_eq!(report.icmp.fragmentation_needed, 1);
+}
+
+#[test]
+fn icmpv6_neighbor_discovery_counters_skip_truncated_messages() {
+    let target = [0x20, 1, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3];
+    let solicitation = ethernet_icmpv6_frame(Icmpv6Type::NeighborSolicitation, &target);
+    let advertisement = ethernet_icmpv6_frame(
+        Icmpv6Type::NeighborAdvertisement(NeighborAdvertisementHeader {
+            router: false,
+            solicited: true,
+            r#override: true,
+        }),
+        &target,
+    );
+    let truncated = solicitation
+        .get(..55)
+        .expect("synthetic truncated frame should retain Ethernet, IPv6, and one ICMPv6 byte");
+
+    let mut bytes = Vec::new();
+    pcap_header(&mut bytes);
+    append_pcap_record(&mut bytes, &solicitation, 1);
+    append_pcap_record(&mut bytes, &advertisement, 2);
+    append_pcap_record(&mut bytes, truncated, 3);
+    let capture = TempCapture::new(&bytes).expect("temporary ICMPv6 capture should be created");
+    let report = analyze(&capture.path, &AnalysisOptions::default())
+        .expect("ICMPv6 capture with a truncated frame should analyze");
+
+    assert_eq!(report.icmp.icmpv6_neighbor_solicitation, 1);
+    assert_eq!(report.icmp.icmpv6_neighbor_advertisement, 1);
+    assert_eq!(report.summary.malformed_packets, 1);
+    assert_eq!(report.summary.truncated_packets, 1);
 }
 
 #[test]

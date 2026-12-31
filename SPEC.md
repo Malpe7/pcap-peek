@@ -75,7 +75,9 @@ pcap-peek [OPTIONS] <INPUT>
   },
   "icmp": {
     "destination_unreachable": 1,
-    "fragmentation_needed": 1
+    "fragmentation_needed": 1,
+    "icmpv6_neighbor_solicitation": 1,
+    "icmpv6_neighbor_advertisement": 1
   },
   "udp": {
     "packets": 4,
@@ -136,7 +138,7 @@ pcap-peek [OPTIONS] <INPUT>
 Within `1.0`, fields may be **added** in minor versions only when optional or non-breaking; renaming or removing fields requires bumping `schema_version` to `"2.0"`.
 
 `top_flows[].handshake_rtt_ms` is an optional TCP metric, populated after observing a complete `SYN -> SYN-ACK -> ACK` handshake. It approximates the `SYN` to `SYN-ACK` elapsed time in milliseconds and is `null` when the handshake is incomplete or timestamps are unavailable.
-`top_flows[].tls_sni`, `icmp`, and `udp` are additive fields. The optional `tls_sni` field is omitted when no SNI was captured; the `icmp` and `udp` objects are omitted when all their counters are zero.
+`top_flows[].tls_sni`, `icmp`, and `udp` are additive fields. The optional `tls_sni` field is omitted when no SNI was captured; the `icmp` and `udp` objects are omitted when all their counters are zero. The optional ICMPv6 Neighbor Discovery counters are `icmp.icmpv6_neighbor_solicitation` and `icmp.icmpv6_neighbor_advertisement`; each counter is omitted when zero.
 The optional `dhcp` object is omitted when no DHCPv4 packets are observed. It counts packets on UDP ports 67/68 and includes sanitized DHCP Option 12 hostname counts, with at most 10,000 unique hostnames; saturation is reported as `"max_dhcp_hosts"` in `limits_hit`.
 
 ---

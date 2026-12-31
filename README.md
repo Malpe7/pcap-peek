@@ -112,7 +112,7 @@ HIGH TCP_RETRANS: 235 retransmission(s) observed in 192.0.2.1:102 ↔ 192.0.2.3:
 * **UDP & fragmentation:** IPv4/IPv6 fragment ratios, incomplete fragment groups, asymmetric UDP floods, and optional heuristic gap detection (`--udp-gaps`)
 * **L2 / L3 / L7 inspection (no decryption):**
   * **ARP:** Multiple MAC addresses claiming the same IP (spoofing candidates)
-  * **ICMP / ICMPv6:** Elevated Destination Unreachable and Fragmentation Needed (MTU) counts
+  * **ICMP / ICMPv6:** Destination Unreachable and Fragmentation Needed (MTU) counts, plus ICMPv6 Neighbor Solicitation and Advertisement counters
   * **DNS:** Top domains, `NXDOMAIN` rate, and high Shannon-entropy labels (tunneling/DGA suspicion)
   * **TLS:** SNI extraction, legacy TLS 1.0/1.1 warnings, incomplete handshakes
   * **HTTP:** Method/host/path summary and **redacted** `Authorization` / `Cookie` findings
@@ -260,6 +260,12 @@ Subcommands:
     "packets_per_sec": 9.77,
     "megabits_per_sec": 0.007
   },
+  "icmp": {
+    "destination_unreachable": 0,
+    "fragmentation_needed": 0,
+    "icmpv6_neighbor_solicitation": 1,
+    "icmpv6_neighbor_advertisement": 1
+  },
   "udp": {
     "packets": 27587,
     "fragmented_packets": 0,
@@ -296,7 +302,7 @@ Subcommands:
 }
 ```
 
-Illustrative schema preview; captured endpoint addresses use RFC 5737 placeholders. The `icmp`, `udp`, and `dhcp` objects are optional and omitted when their respective analyzer has no data; `dhcp` includes sanitized Option 12 hostname counts.
+Illustrative schema preview; captured endpoint addresses use RFC 5737 placeholders. The `icmp`, `udp`, and `dhcp` objects are optional and omitted when their respective analyzer has no data; `icmp` includes optional ICMPv6 Neighbor Discovery counters, and `dhcp` includes sanitized Option 12 hostname counts.
 
 See [`SPEC.md`](./SPEC.md) for the full locked contract.
 

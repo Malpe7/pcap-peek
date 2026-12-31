@@ -23,6 +23,8 @@ pub(crate) struct PacketInfo<'a> {
     pub(crate) vlan_ids: [Option<u16>; 3],
     pub(crate) icmp_unreachable: bool,
     pub(crate) icmp_fragmentation_needed: bool,
+    pub(crate) icmpv6_neighbor_solicitation: bool,
+    pub(crate) icmpv6_neighbor_advertisement: bool,
     pub(crate) malformed: bool,
     pub(crate) truncated: bool,
 }
@@ -75,6 +77,8 @@ impl<'a> PacketInfo<'a> {
             vlan_ids: [None; 3],
             icmp_unreachable: false,
             icmp_fragmentation_needed: false,
+            icmpv6_neighbor_solicitation: false,
+            icmpv6_neighbor_advertisement: false,
             malformed: false,
             truncated: false,
         }
@@ -229,6 +233,12 @@ pub(crate) fn parse_packet(frame: &[u8], linktype: i32) -> PacketInfo<'_> {
                     }
                     etherparse::Icmpv6Type::PacketTooBig { .. } => {
                         packet_info.icmp_fragmentation_needed = true;
+                    }
+                    etherparse::Icmpv6Type::NeighborSolicitation => {
+                        packet_info.icmpv6_neighbor_solicitation = true;
+                    }
+                    etherparse::Icmpv6Type::NeighborAdvertisement(_) => {
+                        packet_info.icmpv6_neighbor_advertisement = true;
                     }
                     _ => {}
                 }

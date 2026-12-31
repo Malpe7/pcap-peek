@@ -3,7 +3,7 @@ use crate::reader::packet::PacketInfo;
 
 const ICMP_FINDING_THRESHOLD: u64 = 10;
 
-/// ICMP destination-unreachable and path-MTU counters.
+/// ICMP reachability, path-MTU, and IPv6 Neighbor Discovery counters.
 pub(crate) struct IcmpAnalyzer {
     stats: IcmpStats,
     unreachable_evidence: EvidenceFrames,
@@ -28,6 +28,18 @@ impl IcmpAnalyzer {
         if packet.icmp_fragmentation_needed {
             self.stats.fragmentation_needed = self.stats.fragmentation_needed.saturating_add(1);
             self.fragmentation_evidence.record(frame);
+        }
+        if packet.icmpv6_neighbor_solicitation {
+            self.stats.icmpv6_neighbor_solicitation = self
+                .stats
+                .icmpv6_neighbor_solicitation
+                .saturating_add(1);
+        }
+        if packet.icmpv6_neighbor_advertisement {
+            self.stats.icmpv6_neighbor_advertisement = self
+                .stats
+                .icmpv6_neighbor_advertisement
+                .saturating_add(1);
         }
     }
 
